@@ -27,7 +27,7 @@ export function statement(summary: PerformanceSummary, plays: Record<string, Pla
     const play = plays[perf.playID];
     let thisAmount = calculateAmount(play, perf);
     // add volume credits
-    volumeCredits += calculateCreditsFor(perf, play);
+    volumeCredits += calculateCreditsFor(play, perf);
     // print line for this order
     result += ` ${play.name}: ${format(thisAmount / 100)} (${perf.audience
       } seats)\n`;
@@ -38,7 +38,7 @@ export function statement(summary: PerformanceSummary, plays: Record<string, Pla
   return result;
 }
 
-function calculateCreditsFor(perf: Performance, play: Play) {
+function calculateCreditsFor(play: Play, perf: Performance,) {
   const baseCredits = Math.max(perf.audience - 30, 0);
   const extraCreditsForComedy = Math.floor(perf.audience / 5);
   return ("comedy" === play.type)
