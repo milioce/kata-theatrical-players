@@ -40,9 +40,11 @@ export function statement(summary: PerformanceSummary, plays: Record<string, Pla
 
 function calculateCreditsFor(perf: Performance, play: Play) {
   let credits = 0;
-  credits += Math.max(perf.audience - 30, 0);
-  // add extra credit for every ten comedy attendees
-  if ("comedy" === play.type) credits += Math.floor(perf.audience / 5);
+  const baseCredits = Math.max(perf.audience - 30, 0);
+  credits += baseCredits;
+  const extraCreditsForComedy = Math.floor(perf.audience / 5);
+  if ("comedy" === play.type)
+    credits += extraCreditsForComedy;
   return credits;
 }
 
