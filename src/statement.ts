@@ -39,13 +39,11 @@ export function statement(summary: PerformanceSummary, plays: Record<string, Pla
 }
 
 function calculateCreditsFor(perf: Performance, play: Play) {
-  let credits = 0;
   const baseCredits = Math.max(perf.audience - 30, 0);
-  credits += baseCredits;
   const extraCreditsForComedy = Math.floor(perf.audience / 5);
-  if ("comedy" === play.type)
-    credits += extraCreditsForComedy;
-  return credits;
+  return ("comedy" === play.type)
+    ? baseCredits + extraCreditsForComedy
+    : baseCredits;
 }
 
 function calculateAmount(play: Play, performace: Performance) {
