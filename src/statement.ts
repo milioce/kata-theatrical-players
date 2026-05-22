@@ -31,12 +31,10 @@ export function statement(summary: PerformanceSummary, plays: Record<string, Pla
 }
 
 function calculateTotalCredits(summary: PerformanceSummary, plays: Record<string, Play>) {
-  let volumeCredits = 0;
-  for (let perf of summary.performances) {
-    const play = plays[perf.playID];
-    volumeCredits += calculateCreditsFor(play, perf);
-  }
-  return volumeCredits;
+  return summary.performances.reduce((accumulatedCredits: number, performance: Performance) => {
+    const play = plays[performance.playID];
+    return accumulatedCredits + calculateCreditsFor(play, performance);
+  }, 0);
 }
 
 function formatAsUSD(thisAmount: number) {
