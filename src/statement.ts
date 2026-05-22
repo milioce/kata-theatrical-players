@@ -14,17 +14,15 @@ type PerformanceSummary = {
 };
 
 export function statement(summary: PerformanceSummary, plays: Record<string, Play>) {
-  let totalAmount = 0;
   let result = `Statement for ${summary.customer}\n`;
 
   for (let perf of summary.performances) {
     const play = plays[perf.playID];
     let thisAmount = calculateAmount(play, perf);
     result += ` ${play.name}: ${formatAsUSD(thisAmount)} (${perf.audience} seats)\n`;
-    totalAmount += thisAmount;
   }
 
-
+  let totalAmount = calculateTotalAmount(summary, plays);
   result += `Amount owed is ${formatAsUSD(totalAmount)}\n`;
   result += `You earned ${calculateTotalCredits(summary, plays)} credits\n`;
   return result;
@@ -51,6 +49,13 @@ function calculateCreditsFor(play: Play, perf: Performance,) {
   return ("comedy" === play.type)
     ? baseCredits + extraCreditsForComedy
     : baseCredits;
+}
+
+function calculateTotalAmount(summary: PerformanceSummary, plays: Record<string, Play>) {
+  return summary.performances.reduce((accumulatedAmount: number, performance: Performance) => {
+    const play = plays[performance.playID];
+    return accumulatedAmount + calculateAmount(play, performance);
+  }, 0);
 }
 
 function calculateAmount(play: Play, performace: Performance) {
