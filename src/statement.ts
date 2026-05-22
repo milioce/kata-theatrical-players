@@ -27,21 +27,40 @@ type PerformanceRow = {
 };
 
 export function statement(summary: PerformanceSummary, plays: Record<string, Play>) {
-  return renderStatementAsPlainText(summary, plays);
+  const statement = createStatement(summary, plays);
+  return renderStatementAsPlainText(statement);
 }
 
-function renderStatementAsPlainText(summary: PerformanceSummary, plays: Record<string, Play>) {
-  let result = `Statement for ${summary.customer}\n`;
+function createStatement(summary: PerformanceSummary, plays: Record<string, Play>): Statement {
+  const statementData: Statement = {
+    customer: summary.customer,
+    performances: summary.performances.map(performance => createPerformanceRow(plays, performance)),
+    totalAmountInUSD: formatAsUSD(calculateTotalAmount(summary, plays)),
+    totalCredits: calculateTotalCredits(summary, plays),
+  };
+  return statementData;
+}
 
-  for (let perf of summary.performances) {
-    const play = plays[perf.playID];
-    let thisAmount = calculateAmount(play, perf);
-    result += ` ${play.name}: ${formatAsUSD(thisAmount)} (${perf.audience} seats)\n`;
+function createPerformanceRow(plays: Record<string, Play>, performance: Performance): PerformanceRow {
+  const play = plays[performance.playID];
+  const amount = calculateAmount(play, performance);
+
+  return {
+    playName: play.name,
+    audience: performance.audience,
+    amountInUSD: formatAsUSD(amount),
+  };
+}
+
+function renderStatementAsPlainText(statement: Statement) {
+  let result = `Statement for ${statement.customer}\n`;
+
+  for (let perf of statement.performances) {
+    result += ` ${perf.playName}: ${perf.amountInUSD} (${perf.audience} seats)\n`;
   }
 
-  let totalAmount = calculateTotalAmount(summary, plays);
-  result += `Amount owed is ${formatAsUSD(totalAmount)}\n`;
-  result += `You earned ${calculateTotalCredits(summary, plays)} credits\n`;
+  result += `Amount owed is ${statement.totalAmountInUSD}\n`;
+  result += `You earned ${statement.totalCredits} credits\n`;
   return result;
 }
 
