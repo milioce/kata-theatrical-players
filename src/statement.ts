@@ -13,6 +13,19 @@ type PerformanceSummary = {
   performances: Performance[];
 };
 
+type Statement = {
+  readonly customer: string;
+  readonly performances: PerformanceRow[];
+  readonly totalAmountInUSD: string;
+  readonly totalCredits: number;
+};
+
+type PerformanceRow = {
+  readonly playName: string;
+  readonly audience: number;
+  readonly amountInUSD: string;
+};
+
 export function statement(summary: PerformanceSummary, plays: Record<string, Play>) {
   return renderStatementAsPlainText(summary, plays);
 }
