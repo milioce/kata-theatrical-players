@@ -14,6 +14,10 @@ type PerformanceSummary = {
 };
 
 export function statement(summary: PerformanceSummary, plays: Record<string, Play>) {
+  return renderStatementAsPlainText(summary, plays);
+}
+
+function renderStatementAsPlainText(summary: PerformanceSummary, plays: Record<string, Play>) {
   let result = `Statement for ${summary.customer}\n`;
 
   for (let perf of summary.performances) {
