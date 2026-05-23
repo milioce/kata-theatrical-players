@@ -1,5 +1,6 @@
 import { PlayType } from "../src/performanceCalculator";
-import { statementPrinter } from "../src/statementPrinter";
+import { createStatement } from "../src/statement";
+import { statementPrinter, printStatementAsHtml } from "../src/statementPrinter";
 
 test("generates a detailed statement for a given performance summary with mixed play types", () => {
   //arrange
@@ -13,6 +14,24 @@ test("generates a detailed statement for a given performance summary with mixed 
  Othello: $500.00 (40 seats)
 Amount owed is $1,730.00
 You earned 47 credits
+`);
+});
+
+test("printStatementAsHtml() generates a html report for a given statement", () => {
+  //arrange
+  const aSummary = createAnPerformanceSummary();
+  const plays = createAnExamplePlays();
+  //act
+  const statement = createStatement(aSummary, plays);
+  //assert
+  expect(printStatementAsHtml(statement)).toEqual(`<h1>Statement for BigCo</h1>
+<ul>
+ <li>Hamlet: $650.00 (55 seats)</li>
+ <li>As You Like It: $580.00 (35 seats)</li>
+ <li>Othello: $500.00 (40 seats)</li>
+</ul>
+<p>Amount owed is $1,730.00</p>
+<p>You earned 47 credits</p>
 `);
 });
 
