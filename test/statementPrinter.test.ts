@@ -1,3 +1,4 @@
+import { PlayType } from "../src/performanceCalculator";
 import { statementPrinter } from "../src/statementPrinter";
 
 test("generates a detailed statement for a given performance summary with mixed play types", () => {
@@ -46,9 +47,9 @@ function createAnPerformanceSummary() {
 
 function createAnExamplePlays() {
   return {
-    hamlet: { name: "Hamlet", type: "tragedy" },
-    "as-like": { name: "As You Like It", type: "comedy" },
-    othello: { name: "Othello", type: "tragedy" }
+    hamlet: { name: "Hamlet", type: PlayType.TRAGEDY },
+    "as-like": { name: "As You Like It", type: PlayType.COMEDY },
+    othello: { name: "Othello", type: PlayType.TRAGEDY }
   };
 }
 
@@ -70,7 +71,7 @@ function createAnotherPerformanceSummary() {
 
 function createAnotherExamplePlays() {
   return {
-    "henry-v": { name: "Henry V", type: "history" },
-    "as-like": { name: "As You Like It", type: "pastoral" }
+    "henry-v": { name: "Henry V", type: "history" as any },
+    "as-like": { name: "As You Like It", type: "pastoral" as any }
   };
 }
