@@ -26,6 +26,30 @@ export function calculateTotalCredits(summary: PerformanceSummary, plays: Record
   }, 0);
 }
 
+export function calculateTotalAmount(summary: PerformanceSummary, plays: Record<string, Play>) {
+  return summary.performances.reduce((accumulatedAmount: number, performance: Performance) => {
+    const play = plays[performance.playID];
+    return accumulatedAmount + calculateAmount(play, performance);
+  }, 0);
+}
+
+export function calculateAmount(play: Play, performace: Performance) {
+  const isUnknowPlayType = !Object.values(PlayType).includes(play.type);
+  if (isUnknowPlayType) {
+    throw new Error(`unknown type: ${play.type}`);
+  }
+
+  if (PlayType.TRAGEDY === play.type) {
+    return calculateAmountForTragedy(performace);
+  }
+
+  if (PlayType.COMEDY === play.type) {
+    return calculateAmountForComedy(performace);
+  }
+
+  return 0;
+}
+
 function calculateCreditsFor(play: Play, perf: Performance) {
   const baseCredits = Math.max(perf.audience - 30, 0);
   const extraCreditsForComedy = Math.floor(perf.audience / 5);
@@ -34,37 +58,20 @@ function calculateCreditsFor(play: Play, perf: Performance) {
     : baseCredits;
 }
 
-export function calculateTotalAmount(summary: PerformanceSummary, plays: Record<string, Play>) {
-  return summary.performances.reduce((accumulatedAmount: number, performance: Performance) => {
-    const play = plays[performance.playID];
-    return accumulatedAmount + calculateAmount(play, performance);
-  }, 0);
+function calculateAmountForComedy(performace: Performance) {
+  let totalAmountForComedy = 30000;
+  if (performace.audience > 20) {
+    totalAmountForComedy += 10000 + 500 * (performace.audience - 20);
+  }
+  totalAmountForComedy += 300 * performace.audience;
+  return totalAmountForComedy;
 }
 
-
-export function calculateAmount(play: Play, performace: Performance) {
-  const isUnknowPlayType = !Object.values(PlayType).includes(play.type);
-  if (isUnknowPlayType) {
-    throw new Error(`unknown type: ${play.type}`);
+function calculateAmountForTragedy(performace: Performance) {
+  let totalAmountForTragedy = 40000;
+  if (performace.audience > 30) {
+    totalAmountForTragedy += 1000 * (performace.audience - 30);
   }
-
-  let totalAmount = 0;
-  switch (play.type) {
-    case PlayType.TRAGEDY:
-      totalAmount = 40000;
-      if (performace.audience > 30) {
-        totalAmount += 1000 * (performace.audience - 30);
-      }
-      break;
-    case PlayType.COMEDY:
-      totalAmount = 30000;
-      if (performace.audience > 20) {
-        totalAmount += 10000 + 500 * (performace.audience - 20);
-      }
-      totalAmount += 300 * performace.audience;
-      break;
-  }
-
-  return totalAmount;
+  return totalAmountForTragedy;
 }
 
